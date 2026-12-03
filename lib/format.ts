@@ -15,7 +15,7 @@ export function ago(ds: string) {
   if (days <= 0) return "today";
   if (days === 1) return "yesterday";
   if (days < 31) return `${days} days ago`;
-  return new Date(ds + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return dateIN(ds);
 }
 
 // URL params arrive percent-encoded for non-ASCII slugs.
@@ -26,3 +26,6 @@ export function decode(s: string) {
 export const siteUrl = () =>
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
+export const dateIN = (ds: string) =>
+  new Date(ds + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

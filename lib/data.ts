@@ -30,3 +30,9 @@ export const itemGroups = cache(async (citySlug: string, itemSlug: string) =>
 // shortcut: one page of 10k groups; a sitemap index is needed beyond the 50,000 URL limit.
 export const sitemapRows = async () =>
   ok<Pick<Group, "city_slug" | "item_slug">[]>(await anon().from("price_groups").select("city_slug,item_slug").limit(10000));
+
+export type Report = { paid_on: string; area: string; price: number; unit: string; sample: boolean };
+export const recentReports = cache(async (citySlug: string, itemSlug: string) =>
+  ok<Report[]>(await anon().from("prices").select("paid_on,area,price,unit,sample")
+    .eq("city_slug", citySlug).eq("item_slug", itemSlug).eq("flagged", false)
+    .order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(50)));

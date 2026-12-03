@@ -12,6 +12,8 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const q = one(sp.q).slice(0, 80), city = one(sp.city), cat = (CATS as readonly string[]).includes(one(sp.cat)) ? one(sp.cat) : "";
   const [groups, cs] = await Promise.all([board(q, city, cat), cities()]);
+  const pick = (k: string) => one(sp[k]).slice(0, 60);
+  const defaults = { item: pick("p_item"), category: pick("p_cat"), unit: pick("p_unit"), city: pick("p_city"), area: pick("p_area") };
   const total = cs.reduce((a, c) => a + c.n, 0);
 
   return (
@@ -49,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
           <div className="wrap">
             <h2>Paid for something today?</h2>
             <p style={{ margin: "0 0 20px", color: "var(--soft)" }}>Add what you paid. Every price you share helps the next person avoid getting overcharged.</p>
-            <AddForm cities={cs.map((c) => c.city)} />
+            <AddForm cities={cs.map((c) => c.city)} defaults={defaults} />
           </div>
         </section>
 

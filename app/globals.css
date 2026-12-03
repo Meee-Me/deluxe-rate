@@ -59,10 +59,14 @@ label input,label select{border-color:var(--line);width:100%}
 .how h3{font-size:20px;margin:0 0 4px}
 .how p{margin:0;color:var(--soft)}
 footer{background:var(--gold);color:var(--gold-ink);padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:15px}
-.admin{overflow-x:auto}
-.admin table{border-collapse:collapse;width:100%;font-size:15px}
-.admin th,.admin td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.admin form{display:inline;max-width:none}
-.admin button{min-height:44px;padding:0 14px}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl form{display:inline;max-width:none}
+.tbl button{min-height:44px;padding:0 14px}
 @media(max-width:600px){.search{grid-template-columns:1fr 1fr}.search input{grid-column:1/-1}.row,.how .cols{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.tag{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+.mine{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.mine li{display:grid;gap:2px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.reports{margin-top:36px}
+.reports td:last-child,.reports th:last-child{text-align:right;white-space:nowrap}

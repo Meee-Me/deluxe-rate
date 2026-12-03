@@ -1,31 +1,26 @@
 "use server";
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { authClient, isAdmin, service } from "@/lib/supabase";
-import { siteUrl } from "@/lib/format";
+import { isAdminToken } from "@/lib/deluxe";
+import { service } from "@/lib/supabase";
 
-// Magic-link login. Only the owner's email is ever mailed; the reply looks the same either way.
-export async function sendLink(fd: FormData) {
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
-  if (email && email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
-    const origin = (await headers()).get("origin") || siteUrl();
-    await (await authClient()).auth.signInWithOtp({ email, options: { emailRedirectTo: `${origin}/admin/callback` } });
-  }
-  redirect("/admin?sent=1");
+// Admin = the one Deluxe Main account whose id is ADMIN_DELUXE_ID. Every call re-checks the token:
+// a server action is a public endpoint.
+export async function adminList(token: string) {
+  const { me, ok } = await isAdminToken(token);
+  if (!me) return { status: "signed-out" as const };
+  if (!ok) return { status: "forbidden" as const, me };
+  // Flagged first so reviews don't get buried. shortcut: newest 200 only, no paging; add it past a few hundred reports a day.
+  const { data, error } = await service().from("prices")
+    .select("id,item,price,unit,city,area,paid_on,hidden,flagged,sample")
+    .order("flagged", { ascending: false }).order("created_at", { ascending: false }).limit(200);
+  if (error) throw error;
+  return { status: "ok" as const, rows: data };
 }
 
-export async function signOut() {
-  await (await authClient()).auth.signOut();
-  redirect("/admin");
-}
-
-// Every mutation re-checks the session: a server action is a public endpoint.
-async function update(fd: FormData, patch: { hidden?: boolean; flagged?: boolean }) {
-  if (!(await isAdmin())) throw new Error("forbidden");
-  const { error } = await service().from("prices").update(patch).eq("id", String(fd.get("id")));
+export async function adminSet(token: string, id: string, action: "hide" | "unhide" | "approve") {
+  if (!(await isAdminToken(token)).ok) throw new Error("forbidden");
+  const patch = action === "approve" ? { flagged: false } : { hidden: action === "hide" };
+  const { error } = await service().from("prices").update(patch).eq("id", String(id));
   if (error) throw error;
   revalidatePath("/", "layout");
 }
-export const setHidden = async (fd: FormData) => update(fd, { hidden: fd.get("hidden") === "1" });
-export const approve = async (fd: FormData) => update(fd, { flagged: false });

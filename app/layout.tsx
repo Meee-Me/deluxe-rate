@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Baloo_2, Hind } from "next/font/google";
 import { siteUrl } from "@/lib/format";
+import AccountButton from "@/components/AccountButton";
 import "./globals.css";
 
 const baloo = Baloo_2({ subsets: ["latin", "devanagari"], weight: ["600", "800"], variable: "--font-baloo", display: "swap" });
@@ -22,9 +23,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <nav>
           <Link className="brand" href="/">Deluxe <b>Rate</b></Link>
           <div className="links"><Link href="/#rates">Check a price</Link><Link href="/#add">Add a price</Link><Link href="/#how">How it works</Link></div>
+          <AccountButton />
         </nav>
         {children}
         <footer><span><strong>Deluxe Rate</strong> · a Deluxe website</span><span>Prices are shared by users and may vary.</span></footer>
+        <script async src="https://deluxe-main.vercel.app/deluxe.js" data-app="rate" />
       </body>
     </html>
   );

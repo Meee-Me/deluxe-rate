@@ -8,7 +8,9 @@ Crowdsourced fair-price checker for India, a Deluxe website. Next.js (App Router
 2. **Sample data (optional).** Run `supabase/seed.sql` to add 16 prices marked *sample* (they show a "sample" chip). Remove them any time with `supabase/unseed.sql`.
 3. **Turnstile.** Create a Cloudflare Turnstile widget for your domain. Without `TURNSTILE_SECRET_KEY`, production refuses submissions on purpose.
 4. **Env vars.** `cp .env.example .env.local` and fill it in. Keys are in Supabase under Project Settings > API.
-5. **Admin sign-in.** In Supabase > Authentication > URL Configuration, add `https://YOUR-DOMAIN/admin/callback` (and `http://localhost:3000/admin/callback` for dev) to the redirect URLs. Set `ADMIN_EMAIL` to your email, then open `/admin` and ask for a sign-in link.
+5. **Deluxe Main sign-in.** The site signs in with Deluxe Main (`deluxe.js`, app id `rate`). Its address must be listed under `rate` in Deluxe Main's `worker/apps.js` (already added for `https://deluxe-rate.vercel.app`; add your own domain there or in the `APP_ORIGINS` variable of the Deluxe Main Worker, or sign-in is refused).
+6. **Admin.** Open `/admin`, sign in with Deluxe Main, and it shows your account id. Put it in `ADMIN_DELUXE_ID` and redeploy.
+7. **Existing database?** Run `supabase/migrations/0002_account.sql` after `0001`.
 6. `npm install && npm run dev`, then `npm test` for the logic checks.
 
 ## Deploy (Vercel)
@@ -30,12 +32,13 @@ Vercel may show project-specific values instead; use those if so.
 - **Groups** are item + city + area + unit, keyed by slugs the server stores with each row.
 - **Spam.** Turnstile check, then 10 submissions per hour per salted IP hash (the raw IP is never stored).
 - **Outliers.** A price above 5x or below 0.2x its group's median is saved with `flagged = true` and kept out of the fair price until you press *Approve* in `/admin`. It only applies once a group has 3 reports, so new groups can start.
-- **Admin.** `/admin` signs in by magic link, and only `ADMIN_EMAIL` gets in. Hide/unhide and approve flagged prices.
+- **Accounts.** Signing in is optional. Signed-in posts are saved with the Deluxe account id (never shown publicly), count toward a per-account limit too, and appear under "Your prices" with their dates. Guests can still post.
+- **Admin.** `/admin` is for the one Deluxe Main account in `ADMIN_DELUXE_ID`. Hide/unhide and approve flagged prices.
+- **Dates.** Each item page lists every report (newest 50) with its date.
 - **SEO.** `/[city]` and `/[city]/[item-slug]` are server-rendered and cached for 5 minutes; `/sitemap.xml` and `/robots.txt` are generated.
 
 ## Known limits (v1)
 
-- Admin session isn't refreshed automatically; sign in again after about an hour.
 - Admin lists the newest 200 rows (flagged first), no paging.
 - Sitemap is a single file (up to about 10,000 groups).
 - Not built yet: posting accounts, receipt photos, Hindi/regional UI, price alerts.
