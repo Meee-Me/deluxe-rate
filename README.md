@@ -11,7 +11,7 @@ Crowdsourced fair-price checker for India, a Deluxe website. Next.js (App Router
 5. **Deluxe Main sign-in.** The site signs in with Deluxe Main (`deluxe.js`, app id `rate`). Its address must be listed under `rate` in Deluxe Main's `worker/apps.js` (already added for `https://deluxe-rate.vercel.app`; add your own domain there or in the `APP_ORIGINS` variable of the Deluxe Main Worker, or sign-in is refused).
 6. **Admin.** Open `/admin`, sign in with Deluxe Main, and it shows your account id. Put it in `ADMIN_DELUXE_ID` and redeploy.
 7. **Existing database?** Run `supabase/migrations/0002_account.sql` after `0001`.
-6. `npm install && npm run dev`, then `npm test` for the logic checks.
+8. `npm install && npm run dev`, then `npm test` for the logic checks.
 
 ## Deploy (Vercel)
 
@@ -41,4 +41,4 @@ Vercel may show project-specific values instead; use those if so.
 
 - Admin lists the newest 200 rows (flagged first), no paging.
 - Sitemap is a single file (up to about 10,000 groups).
-- Not built yet: posting accounts, receipt photos, Hindi/regional UI, price alerts.
+- Not built yet: required accounts for posting (guests can post), receipt photos, Hindi/regional UI, price alerts.
