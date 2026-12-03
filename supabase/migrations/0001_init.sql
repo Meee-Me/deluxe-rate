@@ -62,7 +62,7 @@ group by city_slug;
 -- Home page board: most reports first, then most recent. position() avoids LIKE wildcards.
 create function rate_board(q text default '', p_city text default '', p_cat text default '', lim int default 60)
 returns setof price_groups
-language sql stable security invoker as $$
+language sql stable security invoker set search_path = public as $$
   select * from price_groups g
   where (p_city = '' or g.city_slug = p_city)
     and (p_cat = '' or g.category = p_cat)
