@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <nav>
           <Link className="brand" href="/">Deluxe <b>Rate</b></Link>
-          <div className="links"><Link href="/shop">Shop online</Link><Link href="/#rates">Check a price</Link><Link href="/#add">Add a price</Link><Link href="/#how">How it works</Link></div>
+          <div className="links"><Link href="/shop">Shop online</Link></div>
           <AccountButton />
         </nav>
         {children}
