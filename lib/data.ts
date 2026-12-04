@@ -36,3 +36,15 @@ export const recentReports = cache(async (citySlug: string, itemSlug: string) =>
   ok<Report[]>(await anon().from("prices").select("paid_on,area,price,unit,sample")
     .eq("city_slug", citySlug).eq("item_slug", itemSlug).eq("flagged", false)
     .order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(50)));
+
+export type Mandi = {
+  city_slug: string; city: string; commodity_slug: string; commodity: string;
+  market_slug: string; market: string; arrival_date: string; lo: number; hi: number; fair: number;
+};
+export const mandiBoard = cache(async (q: string, city: string, lim: number) =>
+  ok<Mandi[]>(await anon().rpc("mandi_board", { q: q.slice(0, 80), p_city: city, lim })));
+export const mandiForCity = cache(async (citySlug: string) => mandiBoard("", citySlug, 200));
+export const mandiForItem = cache(async (citySlug: string, itemSlug: string) =>
+  ok<Mandi[]>(await anon().from("mandi_latest").select("*").eq("city_slug", citySlug).eq("commodity_slug", itemSlug).order("market")));
+export const mandiSitemapRows = async () =>
+  ok<{ city_slug: string; commodity_slug: string }[]>(await anon().from("mandi_latest").select("city_slug,commodity_slug").limit(10000));

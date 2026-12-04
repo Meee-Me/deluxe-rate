@@ -37,6 +37,10 @@ Vercel may show project-specific values instead; use those if so.
 - **Dates.** Each item page lists every report (newest 50) with its date.
 - **SEO.** `/[city]` and `/[city]/[item-slug]` are server-rendered and cached for 5 minutes; `/sitemap.xml` and `/robots.txt` are generated.
 
+## Official mandi prices
+
+Produce prices come from India's government mandi data (data.gov.in, Agmarknet), not from users. They are **wholesale** rates per kg and are labelled "mandi rate" on the cards. Run `supabase/migrations/0003_mandi.sql`, set `DATA_GOV_API_KEY` and `CRON_SECRET`, and a daily Vercel Cron (`vercel.json`) calls `/api/sync-mandi`. To run it now: Vercel > Project > Settings > Cron Jobs > Run. The response lists, per city, how many records came back. A city with `fetched: 0` usually means the state or district spelling in `lib/mandi.ts` needs adjusting. Cities covered are listed there too.
+
 ## Known limits (v1)
 
 - Admin lists the newest 200 rows (flagged first), no paging.

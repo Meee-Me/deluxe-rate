@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { board, cities } from "@/lib/data";
+import { board, cities, mandiBoard } from "@/lib/data";
+import MandiCard from "@/components/MandiCard";
 import { CATS } from "@/lib/constants";
 import Filters from "@/components/Filters";
 import AddForm from "@/components/AddForm";
@@ -11,7 +12,8 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 export default async function Home({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const q = one(sp.q).slice(0, 80), city = one(sp.city), cat = (CATS as readonly string[]).includes(one(sp.cat)) ? one(sp.cat) : "";
-  const [groups, cs] = await Promise.all([board(q, city, cat), cities()]);
+  // Mandi data is produce only, so hide it when another type is picked. shortcut: grains count as produce too.
+  const [groups, cs, mandi] = await Promise.all([board(q, city, cat), cities(), !cat || cat === "Vegetables & fruit" ? mandiBoard(q, city, q ? 60 : 12) : Promise.resolve([])]);
   const pick = (k: string) => one(sp[k]).slice(0, 60);
   const defaults = { item: pick("p_item"), category: pick("p_cat"), unit: pick("p_unit"), city: pick("p_city"), area: pick("p_area") };
   const total = cs.reduce((a, c) => a + c.n, 0);
@@ -32,8 +34,11 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             <p className="status" aria-live="polite">
               {total ? `${total.toLocaleString("en-IN")} prices shared across ${cs.length} ${cs.length === 1 ? "city" : "cities"}.` : ""}
             </p>
-            {groups.length ? (
-              <div className="board">{groups.map((g) => <PriceCard key={[g.city_slug, g.item_slug, g.area_slug, g.unit].join("|")} g={g} />)}</div>
+            {groups.length || mandi.length ? (
+              <div className="board">
+                {groups.map((g) => <PriceCard key={[g.city_slug, g.item_slug, g.area_slug, g.unit].join("|")} g={g} />)}
+                {mandi.map((m) => <MandiCard key={[m.city_slug, m.commodity_slug, m.market_slug].join("|")} m={m} />)}
+              </div>
             ) : total ? (
               <div className="empty">Nothing matches that yet. Try another word, or <a href={`/?${new URLSearchParams(q ? { p_item: q } : {})}#add`}>add this price</a>.</div>
             ) : (

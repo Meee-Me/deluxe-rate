@@ -45,3 +45,11 @@ test("siteUrl accepts a bare host or a full URL", () => {
     assert.equal(siteUrl(), want);
   }
 });
+
+test("mandi: quintal prices become per-kg, dates become ISO, junk is dropped", async () => {
+  const { parseMandi } = await import("../lib/mandi.ts");
+  const row = parseMandi({ Commodity: "Potato", Market: "Yeshwantpur", Variety: "Local", Arrival_Date: "04/12/2026", Min_Price: "1800", Max_Price: "2600", Modal_Price: "2200" }, "Bengaluru");
+  assert.deepEqual([row?.modal_kg, row?.min_kg, row?.arrival_date, row?.commodity_slug], [22, 18, "2026-12-04", "potato"]);
+  assert.equal(parseMandi({ commodity: "Potato", market: "X", arrival_date: "2026-12-04", min_price: "1", max_price: "1", modal_price: "1" }, "Pune"), null);
+  assert.equal(parseMandi({ commodity: "Potato", market: "X", arrival_date: "04/12/2026", min_price: "0", max_price: "5", modal_price: "3" }, "Pune"), null);
+});
