@@ -64,3 +64,10 @@ test("online offers: trusted stores only, cheapest first, https links only", asy
   ] });
   assert.deepEqual(offers.map((o) => o.store), ["Amazon.in", "Flipkart"]);
 });
+
+test("best pick skips cheap offers nobody has reviewed", async () => {
+  const { bestPick } = await import("../lib/offers.ts");
+  const o = (price: number, rating: number | null, reviews: number | null) => ({ store: "S", title: "t", price, link: "https://x", rating, reviews });
+  assert.equal(bestPick([o(100, null, null), o(120, 3.5, 900), o(150, 4.3, 800), o(160, 4.8, 9000)])?.price, 150);
+  assert.equal(bestPick([o(100, 4.9, 3), o(110, null, null)]), null);
+});

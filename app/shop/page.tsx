@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { board, mandiBoard } from "@/lib/data";
 import { STORES } from "@/lib/stores";
 import { onlineOffers } from "@/lib/online";
+import { bestPick } from "@/lib/offers";
 import { inr } from "@/lib/format";
 import PriceCheck, { type Ref } from "@/components/PriceCheck";
 
@@ -19,6 +20,8 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ q
     ...mandi.map((m) => ({ label: `${m.commodity} mandi rate, ${m.city}`, fair: m.fair, unit: "kg", wholesale: true })),
   ];
   const enc = encodeURIComponent(q);
+  const best = bestPick(online.offers), cheapest = online.offers[0];
+  const stars = (o: { rating: number | null; reviews: number | null }) => (o.rating ? `★ ${o.rating} · ${(o.reviews ?? 0).toLocaleString("en-IN")} reviews` : "no reviews yet");
   return (
     <>
       <header className="band hero">
@@ -40,13 +43,22 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ q
                   <h2>Lowest prices found for “{q}”</h2>
                   {online.note ? <p className="status">{online.note}</p> : (
                     <>
+                      {best ? (
+                        <article className="tag" style={{ maxWidth: 520, marginBottom: 16 }}>
+                          <h3>Best pick<span className="chip">trusted + cheapest</span></h3>
+                          <p className="where">{best.store} · {stars(best)}</p>
+                          <div className="price">{inr(best.price)}</div>
+                          <p className="meta"><a href={best.link} target="_blank" rel="noopener noreferrer nofollow">{best.title}</a></p>
+                          {cheapest !== best && <p className="meta">Cheapest overall is {inr(cheapest.price)} at {cheapest.store}, but it has {stars(cheapest)}.</p>}
+                        </article>
+                      ) : <p className="status">No offer has enough reviews to call a best pick, so the cheapest is listed first. Check the ratings before you buy.</p>}
                       <p className="status">From trusted stores only, cheapest first. Prices come from a price-lookup service and can be a few hours old, so confirm on the store before you pay.</p>
                       <div className="tbl">
                         <table>
-                          <thead><tr><th>Store</th><th>Product</th><th>Price</th></tr></thead>
+                          <thead><tr><th>Store</th><th>Product</th><th>Rating</th><th>Price</th></tr></thead>
                           <tbody>
                             {online.offers.map((o, k) => (
-                              <tr key={k}><td>{o.store}</td><td><a href={o.link} target="_blank" rel="noopener noreferrer nofollow">{o.title}</a></td><td>{inr(o.price)}</td></tr>
+                              <tr key={k}><td>{o.store}</td><td><a href={o.link} target="_blank" rel="noopener noreferrer nofollow">{o.title}</a></td><td>{o.rating ? `★ ${o.rating}` : "-"}</td><td>{inr(o.price)}</td></tr>
                             ))}
                           </tbody>
                         </table>
