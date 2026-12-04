@@ -35,7 +35,7 @@ export default async function Home({ searchParams }: { searchParams: SP }) {
             {groups.length ? (
               <div className="board">{groups.map((g) => <PriceCard key={[g.city_slug, g.item_slug, g.area_slug, g.unit].join("|")} g={g} />)}</div>
             ) : total ? (
-              <div className="empty">Nothing matches that yet. Try another word, or <a href="#add">add this price</a>.</div>
+              <div className="empty">Nothing matches that yet. Try another word, or <a href={`/?${new URLSearchParams(q ? { p_item: q } : {})}#add`}>add this price</a>.</div>
             ) : (
               <div className="empty">No prices yet. <a href="#add">Be the first to add one.</a></div>
             )}
