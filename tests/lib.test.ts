@@ -61,13 +61,16 @@ test("online offers: trusted stores only, cheapest first, https links only", asy
     { source: "Sketchy Shop", title: "Rice 5kg", extracted_price: 50, link: "https://sketchy.example/a" },
     { source: "Amazon.in", title: "Rice 5kg", extracted_price: 350, link: "https://amazon.in/b" },
     { source: "BigBasket", title: "Rice 5kg", extracted_price: 300, link: "javascript:alert(1)" },
+    { source: "Amazon.in", title: "Rice 5kg", extracted_price: 350, link: "https://amazon.in/b", thumbnail: "https://img.example/a.jpg" },
+    { source: "Zepto", title: "Rice 1kg", extracted_price: 90, link: "https://zepto.com/c", thumbnail: "javascript:alert(1)" },
   ] });
-  assert.deepEqual(offers.map((o) => o.store), ["Amazon.in", "Flipkart"]);
+  assert.deepEqual(offers.map((o) => o.store), ["Zepto", "Amazon.in", "Flipkart"], "cheapest first, duplicates and bad links dropped");
+  assert.equal(offers[0].thumbnail, "", "non-https photo dropped");
 });
 
 test("best pick skips cheap offers nobody has reviewed", async () => {
   const { bestPick } = await import("../lib/offers.ts");
-  const o = (price: number, rating: number | null, reviews: number | null) => ({ store: "S", title: "t", price, link: "https://x", rating, reviews });
+  const o = (price: number, rating: number | null, reviews: number | null) => ({ store: "S", title: "t", price, link: "https://x", rating, reviews, thumbnail: "" });
   assert.equal(bestPick([o(100, null, null), o(120, 3.5, 900), o(150, 4.3, 800), o(160, 4.8, 9000)])?.price, 150);
   assert.equal(bestPick([o(100, 4.9, 3), o(110, null, null)]), null);
 });
