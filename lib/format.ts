@@ -23,9 +23,11 @@ export function decode(s: string) {
   try { return decodeURIComponent(s); } catch { return s; }
 }
 
-export const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+// Tolerates a missing "https://" or trailing slash in the env var.
+export const siteUrl = () => {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || "localhost:3000";
+  return (/^https?:\/\//.test(raw) ? raw : `${raw.startsWith("localhost") ? "http" : "https"}://${raw}`).replace(/\/+$/, "");
+};
 
 export const dateIN = (ds: string) =>
   new Date(ds + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

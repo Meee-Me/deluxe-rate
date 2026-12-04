@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validate } from "../lib/validate.ts";
 import { isOutlier } from "../lib/outlier.ts";
-import { slugify, inr, ago, todayIST } from "../lib/format.ts";
+import { slugify, inr, ago, todayIST, siteUrl } from "../lib/format.ts";
 
 const good = { item: " Tomato ", category: "Groceries", price: "40", unit: "kg", date: "2026-01-01", city: "Bengaluru", area: "Indiranagar" };
 
@@ -37,4 +37,11 @@ test("formatting", () => {
   assert.equal(inr(1234567), "₹12,34,567");
   assert.equal(inr(32.5), "₹32.5");
   assert.equal(ago(todayIST()), "today");
+});
+
+test("siteUrl accepts a bare host or a full URL", () => {
+  for (const [env, want] of [["deluxe-rate.vercel.app", "https://deluxe-rate.vercel.app"], ["https://a.in/", "https://a.in"], ["localhost:3000", "http://localhost:3000"]]) {
+    process.env.NEXT_PUBLIC_SITE_URL = env;
+    assert.equal(siteUrl(), want);
+  }
 });
