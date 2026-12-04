@@ -53,3 +53,14 @@ test("mandi: quintal prices become per-kg, dates become ISO, junk is dropped", a
   assert.equal(parseMandi({ commodity: "Potato", market: "X", arrival_date: "2026-12-04", min_price: "1", max_price: "1", modal_price: "1" }, "Pune"), null);
   assert.equal(parseMandi({ commodity: "Potato", market: "X", arrival_date: "04/12/2026", min_price: "0", max_price: "5", modal_price: "3" }, "Pune"), null);
 });
+
+test("online offers: trusted stores only, cheapest first, https links only", async () => {
+  const { parseOffers } = await import("../lib/offers.ts");
+  const offers = parseOffers({ shopping_results: [
+    { source: "Flipkart", title: "Rice 5kg", extracted_price: 400, link: "https://flipkart.com/a" },
+    { source: "Sketchy Shop", title: "Rice 5kg", extracted_price: 50, link: "https://sketchy.example/a" },
+    { source: "Amazon.in", title: "Rice 5kg", extracted_price: 350, link: "https://amazon.in/b" },
+    { source: "BigBasket", title: "Rice 5kg", extracted_price: 300, link: "javascript:alert(1)" },
+  ] });
+  assert.deepEqual(offers.map((o) => o.store), ["Amazon.in", "Flipkart"]);
+});

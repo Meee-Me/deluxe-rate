@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { board, mandiBoard } from "@/lib/data";
 import { STORES } from "@/lib/stores";
+import { onlineOffers } from "@/lib/online";
+import { inr } from "@/lib/format";
 import PriceCheck, { type Ref } from "@/components/PriceCheck";
 
 export const metadata: Metadata = {
@@ -11,7 +13,7 @@ export const metadata: Metadata = {
 export default async function Shop({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim().slice(0, 80);
-  const [groups, mandi] = q ? await Promise.all([board(q, "", ""), mandiBoard(q, "", 5)]) : [[], []];
+  const [groups, mandi, online] = q ? await Promise.all([board(q, "", ""), mandiBoard(q, "", 5), onlineOffers(q)]) : [[], [], { offers: [] } as Awaited<ReturnType<typeof onlineOffers>>];
   const refs: Ref[] = [
     ...groups.slice(0, 5).map((g) => ({ label: `${g.item}, ${g.area}`, fair: g.fair, unit: g.unit, wholesale: false })),
     ...mandi.map((m) => ({ label: `${m.commodity} mandi rate, ${m.city}`, fair: m.fair, unit: "kg", wholesale: true })),
@@ -33,7 +35,27 @@ export default async function Shop({ searchParams }: { searchParams: Promise<{ q
         <div className="wrap">
           {q ? (
             <>
-              <h2>Trusted stores for “{q}”</h2>
+              {(online.offers.length > 0 || online.note) && (
+                <>
+                  <h2>Lowest prices found for “{q}”</h2>
+                  {online.note ? <p className="status">{online.note}</p> : (
+                    <>
+                      <p className="status">From trusted stores only, cheapest first. Prices come from a price-lookup service and can be a few hours old, so confirm on the store before you pay.</p>
+                      <div className="tbl">
+                        <table>
+                          <thead><tr><th>Store</th><th>Product</th><th>Price</th></tr></thead>
+                          <tbody>
+                            {online.offers.map((o, k) => (
+                              <tr key={k}><td>{o.store}</td><td><a href={o.link} target="_blank" rel="noopener noreferrer nofollow">{o.title}</a></td><td>{inr(o.price)}</td></tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+              <h2 style={{ marginTop: 40 }}>Trusted stores for “{q}”</h2>
               <p className="status">Each button opens that store&apos;s own search. We don&apos;t show their prices here, so compare the price on a couple of stores.</p>
               <div className="board">
                 {STORES.map((s) => (

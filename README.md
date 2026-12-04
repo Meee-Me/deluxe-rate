@@ -41,6 +41,10 @@ Vercel may show project-specific values instead; use those if so.
 
 Produce prices come from India's government mandi data (data.gov.in, Agmarknet), not from users. They are **wholesale** rates per kg and are labelled "mandi rate" on the cards. Run `supabase/migrations/0003_mandi.sql`, set `DATA_GOV_API_KEY` and `CRON_SECRET`, and a daily Vercel Cron (`vercel.json`) calls `/api/sync-mandi`. To run it now: Vercel > Project > Settings > Cron Jobs > Run. The response lists, per city, how many records came back. A city with `fetched: 0` usually means the state or district spelling in `lib/mandi.ts` needs adjusting. Cities covered are listed there too.
 
+## Order online (`/shop`)
+
+Links to trusted stores (`lib/stores.ts`) plus a fair-price check. With `SERPAPI_KEY` set, it also lists the cheapest live offers from trusted stores only (`lib/online.ts`, Google Shopping via SerpApi). Results are cached 6 hours per search and capped by `ONLINE_DAILY_LIMIT` per day (`supabase/migrations/0004_api_budget.sql`). Without a key the live section simply doesn't show. Prices can be a few hours old, and the page says so.
+
 ## Known limits (v1)
 
 - Admin lists the newest 200 rows (flagged first), no paging.
